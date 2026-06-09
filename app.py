@@ -114,9 +114,17 @@ if st.session_state.ads is not None:
                 if affected_rows == 0:
                     st.warning("⚠️ No rows matched this selection criteria. Nothing changed.")
                 else:
+                    # --- THE BULLETPROOF FIX ---
+                    # Force a brand new dataframe with the correct float types 
+                    # This completely bypasses pandas' inplace memory quirks
+                    type_mapping = {c: float for c in cols}
+                    ads = ads.astype(type_mapping)
+
                     # Apply multiplication
                     ads.loc[mask, cols] = ads.loc[mask, cols].mul(mults, axis=1)
-                    st.session_state.ads = ads  # Save changes to session state
+                    
+                    # Save changes to session state
+                    st.session_state.ads = ads  
                     
                     # Log the rule
                     st.session_state.rules.append({
